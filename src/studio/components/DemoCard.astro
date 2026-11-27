@@ -1,0 +1,48 @@
+---
+/**
+ * One live demo card (LiveDemos.astro). The whole card opens the demo; pointing at it turns it
+ * to its second view. The featured card has a button and, in English, its case study link.
+ */
+import type { LiveDemo } from "@/studio/data/demos";
+import type { Copy } from "@/studio/i18n/en";
+import { withBase } from "@/lib/paths";
+
+interface Props {
+  t: Copy;
+  demo: LiveDemo & { href: string; name: string };
+  feature?: boolean;
+}
+
+const { t, demo, feature = false } = Astro.props;
+const d = t.demos;
+---
+
+<article class={`demo${feature ? " demo--feature" : ""}`}>
+  <span class="demo__media">
+    <img class="demo__shot" src={withBase(demo.image)} alt="" width="1600" height="1000" loading="lazy" />
+    {demo.alt && <img class="demo__shot demo__shot--alt" src={withBase(demo.alt.image)} alt="" width="1600" height="1000" loading="lazy" />}
+    {demo.view && demo.alt && (
+      <span class="demo__view" aria-hidden="true">
+        <span>{t.hero.views[demo.view]}</span>
+        <span>{t.hero.views[demo.alt.view]}</span>
+      </span>
+    )}
+  </span>
+  <div class="demo__body">
+    <h3>{demo.name}</h3>
+    <p class="verbs">
+      {demo.verbs.map((verb) => <span class={`verb verb--${verb}`}>{t.platform.verbs[verb]}</span>)}
+    </p>
+    <span class="demo__actions">
+      <a class={feature ? "btn btn--orange btn--sm demo__go" : "demo__go"} href={demo.href} target="_blank" rel="noreferrer">
+        {d.open} <span aria-hidden="true">↗</span>
+        <span class="sr-only">: {demo.name}</span>
+      </a>
+      {feature && t.lang === "en" && demo.page && (
+        <a class="demo__more" href={withBase(demo.page.href)}>
+          {demo.page.kind === "case" ? d.caseLink : d.page} <span aria-hidden="true">→</span>
+        </a>
+      )}
+    </span>
+  </div>
+</article>
