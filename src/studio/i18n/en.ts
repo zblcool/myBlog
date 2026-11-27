@@ -277,12 +277,16 @@ export const en = {
     more: "Learn more",
     shownWith: "Shown with: {name}",
     all: "Or open the demo and choose there",
+    // The stage: the same pump set shown in each place.
+    same: "Same build",
     // Same words as the demo's own "What do you want to show?" card (explainer: locales/<lang>/ui.json, scenes.*).
     items: [
       {
         id: "embed",
         where: "One block on a page you already have",
         title: "Website",
+        stage: "Web embed",
+        chips: ["Loads only when clicked", "One line of code", "Inside your product page"],
         points: [
           "Shown inside a sample shop product page",
           "Loads only when clicked, so your page stays fast",
@@ -293,6 +297,8 @@ export const en = {
         id: "website",
         where: "On a rep's laptop or tablet, or sent as a link",
         title: "Sales",
+        stage: "Sales · tablet or link",
+        chips: ["Numbered parts", "X-ray, section, exploded", "Guided walkthrough"],
         points: [
           "Numbered parts, x-ray, section and exploded views",
           "A guided walkthrough of how it works",
@@ -301,11 +307,13 @@ export const en = {
       },
       {
         id: "tradeshow",
-        where: "A big touch screen at your stand",
+        where: "A big screen at your stand",
         title: "Exhibition",
+        stage: "Stand · big screen",
+        chips: ["Presents itself on a loop", "Landscape or portrait", "Take-home QR code"],
         points: [
-          "Presents your products by itself when nobody is touching it",
-          "Hands over the moment a visitor does",
+          "Presents your products by itself, on a loop",
+          "Runs on the landscape or portrait screens you already have",
           "Visitors scan a QR code to take it home on their phone",
         ],
       },
@@ -336,11 +344,18 @@ export const en = {
   process: {
     label: "How it works",
     title: "From your product to a live interactive experience.",
+    yourPartLabel: "Your part",
+    yourPart: "choosing the product and reviewing the result.",
+    caseLink: "See the pump set case study",
+    // The step pictures: a review link with a comment, and the build live in three places.
+    reviewLink: "review link · private",
+    reviewNote: "Rename “gland” to “seal”",
+    live: "Live",
     steps: [
-      { title: "Choose what to show", text: "Pick the product and what buyers should understand about it. We work from whatever already exists, down to a few photos, and build the 3D model when there is none." },
-      { title: "We build the model and the story", text: "We prepare the model for you, name every part, and write the explanations and walkthroughs with your engineers." },
-      { title: "Review on a private link", text: "You check the content and the behaviour on your own devices and ask for changes." },
-      { title: "Launch", text: "Embed it on your website, run it at shows and give sales the links. It can carry your brand instead of ours." },
+      { title: "Choose what to show", line: "Pick the product. A few photos are enough to start.", who: "You", text: "Pick the product and what buyers should understand about it. We work from whatever already exists, down to a few photos, and build the 3D model when there is none." },
+      { title: "We build the model and the story", line: "Every part named, the walkthrough written with your engineers.", who: "Us", text: "We prepare the model for you, name every part, and write the explanations and walkthroughs with your engineers." },
+      { title: "Review on a private link", line: "Check it on your own devices and ask for changes.", who: "You", text: "You check the content and the behaviour on your own devices and ask for changes." },
+      { title: "Launch", line: "Website, sales links and your stand, under your brand.", who: "Us + you", text: "Embed it on your website, run it at shows and give sales the links. It can carry your brand instead of ours." },
     ],
   },
   pricing: {

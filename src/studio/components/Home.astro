@@ -17,6 +17,7 @@ import Hero from "./Hero.astro";
 import LiveDemos from "./LiveDemos.astro";
 import Modules from "./Modules.astro";
 import Pricing from "./Pricing.astro";
+import Process from "./Process.astro";
 import Scenarios from "./Scenarios.astro";
 import Tip from "./Tip.astro";
 import type { Copy } from "@/studio/i18n/en";
@@ -39,22 +40,7 @@ const { t } = Astro.props;
 
 <Scenarios t={t} />
 
-<section class="section section--paper" id="process">
-  <div class="wrap">
-    <h2 class="section__title">{t.process.title}</h2>
-    <ol class="steps">
-      {t.process.steps.map((step, i) => (
-        <li>
-          <span class="steps__num">{i + 1}</span>
-          <h3>
-            {step.title}
-            <Tip text={step.text} />
-          </h3>
-        </li>
-      ))}
-    </ol>
-  </div>
-</section>
+<Process t={t} />
 
 <HazeZone>
   <section class="section section--navy-2" id="evidence">

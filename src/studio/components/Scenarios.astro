@@ -1,11 +1,12 @@
 ---
 /**
- * Use cases: website, sales and exhibition, the three places one Showcase build runs. Each card
- * opens the explainer set up for it (`?scene=` in the
- * explainer, see its src/app/demo/scenes.ts). The explainer shows the same choice when opened bare.
+ * Use cases: website, sales and exhibition, the three places one Showcase build runs. Shown as a
+ * stage: pick a place on the left and the same pump set appears in that setting (a product page,
+ * a sales tablet, a stand's big screens, landscape and portrait). It moves on by itself while in view, and stops for good once
+ * the visitor points at or picks a place. Each place opens the explainer set up for it
+ * (`?scene=` in the explainer, see its src/app/demo/scenes.ts), with the pump set, so the demo
+ * matches the stage.
  */
-import ScenarioArt from "./ScenarioArt.astro";
-import Tip from "./Tip.astro";
 import { demoLink } from "@/studio/config";
 import { solutions } from "@/studio/data/solutions";
 import { withBase } from "@/lib/paths";
@@ -17,38 +18,172 @@ interface Props {
 
 const { t } = Astro.props;
 const s = t.scenarios;
-// The device each scenario opens in the explainer.
-const devices = { website: "worm-gearbox", tradeshow: "jet-engine", embed: "hope-rotor" } as const;
-type Scene = keyof typeof devices;
+const EQUIPMENT = "pump-set";
+const product = t.demos.items[EQUIPMENT];
 const chooser = demoLink(undefined, { lang: t.lang });
 // Each scenario's landing page (the published site is English only).
 const pageOf = (scene: string) => solutions.find((sol) => sol.scene === scene);
+const img = (name: string) => withBase(`/studio/case/pump-set/${name}.webp`);
 ---
 
 {chooser && (
   <section class="section scenarios" id="use-cases">
     <div class="wrap">
       <h2 class="section__title">{s.title}</h2>
-      <div class="scenarios__grid">
-        {s.items.map((item) => (
-          <article class="scenario">
-            <ScenarioArt scene={item.id as Scene} class="scenario__art" />
-            <h3>
-              {item.title}
-              <Tip text={`${item.where}: ${item.points.join(" · ")}. ${s.shownWith.replace("{name}", t.showcase.devices[devices[item.id as Scene]].name)}`} />
-            </h3>
-            <span class="scenario__actions">
-              <a class="scenario__go" href={demoLink(undefined, { scene: item.id, lang: t.lang })} target="_blank" rel="noreferrer">{s.open} ↗</a>
-              {t.lang === "en" && pageOf(item.id) && (
-                <a class="scenario__more" href={withBase(`/${pageOf(item.id)!.slug}/`)}>{s.more} →</a>
-              )}
-            </span>
-          </article>
-        ))}
+      <div class="uc" data-uc>
+        <div class="uc__list" role="tablist" aria-label={s.label}>
+          {s.items.map((item, i) => (
+            <button
+              class="uc__tab"
+              type="button"
+              role="tab"
+              id={`uc-tab-${item.id}`}
+              aria-selected={i === 0 ? "true" : "false"}
+              aria-controls={`uc-panel-${item.id}`}
+              tabindex={i === 0 ? 0 : -1}
+              data-uc-tab
+            >
+              <span class="uc__num">{String(i + 1).padStart(2, "0")}</span>
+              <strong>{item.title}</strong>
+              <span class="uc__where">{item.where}</span>
+              <i class="uc__bar" aria-hidden="true"></i>
+            </button>
+          ))}
+        </div>
+
+        <div class="uc__stage">
+          <p class="uc__hud" aria-hidden="true">
+            <span><i></i>{s.same} · {product}</span>
+          </p>
+          {s.items.map((item, i) => (
+            <div class={`uc__panel${i === 0 ? " is-on" : ""}`} id={`uc-panel-${item.id}`} role="tabpanel" aria-labelledby={`uc-tab-${item.id}`} data-uc-panel>
+              <span class="uc__place" aria-hidden="true">{item.stage}</span>
+              <div class="uc__scene" aria-hidden="true">
+                {item.id === "embed" && (
+                  <div class="uc-browser">
+                    <span class="uc-browser__bar"><i></i><i></i><i></i><span>yourcompany.com/products/{EQUIPMENT}</span></span>
+                    <span class="uc-browser__page">
+                      <span class="uc-browser__media">
+                        <img src={withBase("/studio/demos/pump-set-card.webp")} alt="" width="1600" height="1000" loading="lazy" />
+                        <em>3D</em>
+                      </span>
+                      <span class="uc-browser__copy">
+                        <b>{product}</b>
+                        <s style="width:90%"></s><s style="width:72%"></s><s style="width:82%"></s><s style="width:48%"></s>
+                        <span class="uc-browser__buy"></span>
+                      </span>
+                    </span>
+                  </div>
+                )}
+                {item.id === "website" && (
+                  <div class="uc-tablet">
+                    <img src={img("explore")} alt="" width="1600" height="1000" loading="lazy" />
+                  </div>
+                )}
+                {item.id === "tradeshow" && (
+                  <div class="uc-expo">
+                    <span class="uc-expo__wide">
+                      <span class="uc-expo__screen"><img src={img("kiosk")} alt="" width="1600" height="1000" loading="lazy" /></span>
+                      <span class="uc-expo__pole"></span>
+                      <span class="uc-expo__foot"></span>
+                    </span>
+                    <span class="uc-expo__tall">
+                      <span class="uc-expo__screen"><img src={img("exploded")} alt="" width="1600" height="1000" loading="lazy" /></span>
+                      <span class="uc-expo__foot"></span>
+                    </span>
+                  </div>
+                )}
+              </div>
+              <div class="uc__foot">
+                <p class="uc__where-m">{item.where}</p>
+                <ul class="uc__chips">
+                  {item.chips.map((chip) => <li>{chip}</li>)}
+                </ul>
+                <span class="uc__ctas">
+                  <a class="btn btn--orange btn--sm" href={demoLink(EQUIPMENT, { scene: item.id, lang: t.lang })} target="_blank" rel="noreferrer">{s.open} ↗</a>
+                  {t.lang === "en" && pageOf(item.id) && (
+                    <a class="uc__more" href={withBase(`/${pageOf(item.id)!.slug}/`)}>{s.more} <span aria-hidden="true">→</span></a>
+                  )}
+                </span>
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
-      <p class="scenarios__all">
-        <a class="link-arrow" href={chooser} target="_blank" rel="noreferrer">{s.all} ↗</a>
-      </p>
     </div>
   </section>
 )}
+
+<script>
+  // Tabs: pointing at or picking a place shows it and stops the cycle; arrow keys move along.
+  // While the stage is in view (and motion is allowed) it moves on every few seconds, the
+  // active tab's bar showing the time left.
+  const CYCLE = 6000;
+  for (const root of document.querySelectorAll<HTMLElement>("[data-uc]")) {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>("[data-uc-tab]")];
+    const panels = [...root.querySelectorAll<HTMLElement>("[data-uc-panel]")];
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let current = 0;
+    let stopped = reduced;
+    let visible = false;
+    let started = 0;
+    let frame = 0;
+
+    const show = (n: number) => {
+      current = n;
+      tabs.forEach((tab, i) => {
+        const on = i === n;
+        tab.setAttribute("aria-selected", String(on));
+        tab.tabIndex = on ? 0 : -1;
+        tab.style.setProperty("--t", "0");
+      });
+      panels.forEach((panel, i) => panel.classList.toggle("is-on", i === n));
+      started = performance.now();
+    };
+    const stop = () => {
+      stopped = true;
+      cancelAnimationFrame(frame);
+      tabs.forEach((tab) => tab.style.setProperty("--t", "0"));
+    };
+    const tick = (now: number) => {
+      if (stopped || !visible) return;
+      const f = (now - started) / CYCLE;
+      tabs[current].style.setProperty("--t", String(Math.min(f, 1)));
+      if (f >= 1) show((current + 1) % tabs.length);
+      frame = requestAnimationFrame(tick);
+    };
+
+    tabs.forEach((tab, i) => {
+      const pick = () => {
+        stop();
+        if (current !== i) show(i);
+      };
+      tab.addEventListener("click", pick);
+      tab.addEventListener("pointerenter", (event) => event.pointerType === "mouse" && pick());
+      tab.addEventListener("keydown", (event) => {
+        const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key];
+        if (!step) return;
+        event.preventDefault();
+        stop();
+        const next = (current + step + tabs.length) % tabs.length;
+        show(next);
+        tabs[next].focus();
+      });
+    });
+    root.querySelector(".uc__stage")?.addEventListener("pointerenter", stop);
+
+    if (!stopped) {
+      new IntersectionObserver(
+        ([entry]) => {
+          visible = entry.isIntersecting;
+          cancelAnimationFrame(frame);
+          if (visible && !stopped) {
+            started = performance.now() - Number(tabs[current].style.getPropertyValue("--t") || 0) * CYCLE;
+            frame = requestAnimationFrame(tick);
+          }
+        },
+        { threshold: 0.4 },
+      ).observe(root);
+    }
+  }
+</script>
