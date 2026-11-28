@@ -5,12 +5,17 @@
  * exhibition are use cases of Showcase, not product lines. Each card names the value it gives
  * (explore / configure / understand) and links to its detail page or demo. `home` is the home
  * page path, so other pages can link back to its sections.
+ *
+ * Sized by maturity: Showcase (sold today) is the large tile with a real x-ray render and its
+ * view modes, Configurator a smaller tile with the cylinder, Support a slim row: an invitation,
+ * not an empty product.
  */
 import Icon from "./Icon.astro";
 import Tip from "./Tip.astro";
 import { demoLink } from "@/studio/config";
 import type { Copy } from "@/studio/i18n/en";
 import { withBase } from "@/lib/paths";
+import { shot } from "@/studio/data/devices";
 
 interface Props {
   t: Copy;
@@ -33,6 +38,7 @@ const cards = [
     id: "showcase",
     icon: "cube",
     status: "available",
+    image: shot("worm-gearbox", "xray"),
     verbs: ["explore", "understand"],
     c: m.showcase,
     primary: { href: demoLink(undefined, { lang }), label: m.showcase.cta, external: true },
@@ -42,6 +48,7 @@ const cards = [
     id: "configurator",
     icon: "sliders",
     status: "new",
+    image: "/studio/demos/iso-cylinder-card.webp",
     verbs: ["configure"],
     c: m.configurator,
     primary: { href: demoLink("iso-cylinder", { view: "configure", lang }), label: m.configurator.cta, external: true },
@@ -51,6 +58,7 @@ const cards = [
     id: "service",
     icon: "gear",
     status: "future",
+    image: "",
     verbs: [],
     c: m.service,
     primary: { href: contact, label: m.service.cta, need: NEED_SERVICE },
@@ -67,15 +75,29 @@ const cards = [
     <div class="modules">
       {cards.map((card) => (
         <article class:list={["module", `module--${card.status}`]} id={`product-${card.id}`}>
+          {card.image && (
+            <span class="module__media">
+              <img src={withBase(card.image)} alt="" width="1600" height="1000" loading="lazy" />
+              {card.id === "showcase" && (
+                <span class="module__views" aria-hidden="true">
+                  {(["solid", "xray", "section", "exploded"] as const).map((view) => (
+                    <span class:list={[{ "is-on": view === "xray" }]}>{t.hero.views[view]}</span>
+                  ))}
+                </span>
+              )}
+            </span>
+          )}
           <div class="module__top">
-            <Icon name={card.icon} />
+            {!card.image && <Icon name={card.icon} />}
             <span class="module__status">{p.status[card.status]}</span>
           </div>
-          <h3>
-            {card.c.name}
-            <Tip text={card.status === "future" ? `${card.c.text} ${card.c.points.join(". ")}.` : `${card.c.text} ${card.c.note}`} />
-          </h3>
-          <p class="module__kind">{card.c.kind}</p>
+          <div class="module__head">
+            <h3>
+              {card.c.name}
+              <Tip text={card.status === "future" ? `${card.c.text} ${card.c.points.join(". ")}.` : `${card.c.text} ${card.c.note}`} />
+            </h3>
+            <p class="module__kind">{card.c.kind}</p>
+          </div>
           {card.verbs.length > 0 && (
             <p class="verbs">
               {card.verbs.map((verb) => <span class={`verb verb--${verb}`}>{p.verbs[verb]}</span>)}

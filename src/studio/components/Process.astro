@@ -6,7 +6,7 @@
  * plays its picture. The longer explanation of each step stays in its Tip.
  */
 import Tip from "./Tip.astro";
-import { localePath } from "@/studio/i18n";
+import { localePath, type Lang } from "@/studio/i18n";
 import { withBase } from "@/lib/paths";
 import type { Copy } from "@/studio/i18n/en";
 
@@ -18,7 +18,7 @@ const { t } = Astro.props;
 const p = t.process;
 const img = (path: string) => withBase(`/studio/${path}.webp`);
 // The case study page is English only; the Chinese page points at its own demos section.
-const caseHref = t.lang === "en" ? withBase("/case-study/centrifugal-pump-set/") : `${localePath(t.lang, "/")}#demos`;
+const caseHref = t.lang === "en" ? withBase("/case-study/centrifugal-pump-set/") : `${localePath(t.lang as Lang, "/")}#demos`;
 const files = ["PHOTO", "PDF", "STEP", "BIM"];
 ---
 

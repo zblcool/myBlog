@@ -4528,29 +4528,124 @@ p {
 }
 
 /* Platform modules (Modules.astro): Showcase, Configurator & RFQ, Parts & Service. */
+/* Bento by maturity: Showcase tall on the left, Configurator beside it, Support a slim row under. */
 .modules {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
   gap: 16px;
 }
 
 .module {
+  position: relative;
   display: flex;
   flex-direction: column;
-  padding: 28px 26px;
+  overflow: hidden;
+  padding: 26px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--white);
 }
 
 .module--available {
+  grid-row: span 2;
   border-color: var(--steel-2);
   box-shadow: 0 18px 40px rgba(22, 32, 42, 0.08);
 }
 
+.module__media {
+  position: relative;
+  display: block;
+  margin: -26px -26px 22px;
+  overflow: hidden;
+  background: var(--navy);
+}
+
+.module__media img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.module--new .module__media img {
+  aspect-ratio: 16 / 7;
+}
+
+.module:hover .module__media img {
+  transform: scale(1.04);
+}
+
+/* The explainer's view switch, as on its toolbar. */
+.module__views {
+  position: absolute;
+  left: 14px;
+  top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.module__views span {
+  padding: 3px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 6px;
+  background: rgba(14, 21, 28, 0.75);
+  color: var(--d-text);
+  font: 500 10px var(--mono);
+  letter-spacing: 0.06em;
+}
+
+.module__views .is-on {
+  border-color: rgba(242, 162, 80, 0.6);
+  color: var(--orange);
+}
+
+.module__head h3 {
+  margin-bottom: 4px;
+}
+
 .module--future {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px 20px;
+  padding: 18px 22px;
   border-style: dashed;
   background: transparent;
+}
+
+.module--future .module__top {
+  justify-content: flex-start;
+  gap: 12px;
+  margin: 0;
+}
+
+.module--future .module__kind {
+  margin: 0;
+}
+
+.module--future .module__actions {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  margin: 0;
+  padding: 0;
+}
+
+.module--future .btn {
+  padding: 9px 16px;
+  font-size: 14px;
+}
+
+/* The tall Showcase tile: its picture takes the height the two tiles beside it give. */
+.module--available .module__media {
+  flex: 1 1 280px;
+}
+
+.module--available .module__media img {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  aspect-ratio: auto;
 }
 
 .module__top {
@@ -4582,9 +4677,6 @@ p {
   color: var(--navy);
 }
 
-.module h3 {
-  margin-bottom: 8px;
-}
 
 .module > p {
   color: var(--text-2);
@@ -4817,6 +4909,31 @@ a.machine:hover img {
 
   .tip:is(:hover, :focus-within) .tip__bubble {
     transform: none;
+  }
+}
+
+@media (max-width: 860px) {
+  .modules {
+    grid-template-columns: 1fr;
+  }
+
+  .module--available {
+    grid-row: auto;
+  }
+
+  .module--future {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .module--future .module__actions {
+    grid-column: auto;
+    grid-row: auto;
+    padding-top: 6px;
+  }
+
+  .module--available .module__media {
+    flex-basis: auto;
+    aspect-ratio: 16 / 9;
   }
 }
 
