@@ -99,6 +99,8 @@ const jsonLd = structuredData && JSON.stringify(structuredData).replace(/</g, "\
       </div>
     </header>
 
+    <a class="btn btn--orange btn--sm quote-float" href={`${home}#contact`} tabindex="-1" data-quote-float>{t.nav.cta}</a>
+
     <main id="main">
       <slot />
     </main>
@@ -205,6 +207,25 @@ const jsonLd = structuredData && JSON.stringify(structuredData).replace(/</g, "\
         if (!burger.matches && !menus.some((m) => m.contains(event.target as Node))) openMenu(null);
       });
       burger.addEventListener("change", () => openMenu(null));
+
+      // --- phones: "Get a quote" follows once the page is past its first section, and steps
+      // aside over the contact form and the footer (the header button covers the rest).
+      const float = document.querySelector<HTMLElement>("[data-quote-float]");
+      const first = document.querySelector("#main > :first-child");
+      const away = [document.querySelector("#contact"), document.querySelector(".footer")].filter((el): el is Element => Boolean(el));
+      if (float && first && "IntersectionObserver" in window) {
+        const seen = new Map<Element, boolean>();
+        const update = () => {
+          const on = !seen.get(first) && !away.some((el) => seen.get(el));
+          float.classList.toggle("is-on", on);
+          float.tabIndex = on ? 0 : -1;
+        };
+        const io = new IntersectionObserver((entries) => {
+          for (const entry of entries) seen.set(entry.target, entry.isIntersecting);
+          update();
+        });
+        [first, ...away].forEach((el) => io.observe(el));
+      }
     </script>
   </body>
 </html>

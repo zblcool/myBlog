@@ -4750,6 +4750,10 @@ p {
   margin-bottom: 0;
 }
 
+.split > .section__head .section__title {
+  margin-bottom: 0;
+}
+
 /* The four demo machines: cut-outs that link to their product pages. */
 .machines {
   display: grid;
@@ -6394,5 +6398,101 @@ a.machine:hover img {
   .mega__head {
     margin-bottom: 4px;
     padding-bottom: 8px;
+  }
+}
+
+/* ---------- Standards row under the hero (Standards.astro) ---------- */
+
+.standards {
+  border-top: 1px solid var(--d-line);
+  background: var(--ink);
+  color: var(--d-text);
+}
+
+.standards__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 40px;
+  padding-block: 22px;
+}
+
+.standards__group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+.standards__label {
+  margin-right: 6px;
+  color: var(--d-muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+:lang(zh) .standards__label {
+  letter-spacing: 0.04em;
+}
+
+.standards__item {
+  padding: 5px 10px;
+  border: 1px solid var(--d-line);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.03);
+  font: 500 12px var(--mono);
+  white-space: nowrap;
+}
+
+.standards__group:first-child .standards__item {
+  border-color: rgba(242, 162, 80, 0.35);
+  color: #f6c48f;
+}
+
+@media (max-width: 640px) {
+  .standards__inner {
+    padding-block: 18px;
+  }
+
+  .standards__label {
+    width: 100%;
+    margin: 0 0 2px;
+  }
+}
+
+/* ---------- Phones: a "Get a quote" button that follows once past the hero ---------- */
+
+.quote-float {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .quote-float {
+    position: fixed;
+    right: max(16px, env(safe-area-inset-right, 0px));
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    z-index: 40;
+    display: inline-flex;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(12px);
+    transition:
+      opacity 0.25s,
+      transform 0.25s;
+  }
+
+  .quote-float.is-on {
+    opacity: 1;
+    pointer-events: auto;
+    transform: none;
+  }
+
+  .header.is-open ~ .quote-float {
+    display: none;
   }
 }

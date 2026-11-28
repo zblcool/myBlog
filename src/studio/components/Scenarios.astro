@@ -29,6 +29,7 @@ const img = (name: string) => withBase(`/studio/case/pump-set/${name}.webp`);
 {chooser && (
   <section class="section scenarios" id="use-cases">
     <div class="wrap">
+      <p class="eyebrow">{s.label}</p>
       <h2 class="section__title">{s.title}</h2>
       <div class="uc" data-uc>
         <div class="uc__list" role="tablist" aria-label={s.label}>
@@ -102,7 +103,7 @@ const img = (name: string) => withBase(`/studio/case/pump-set/${name}.webp`);
                 <span class="uc__ctas">
                   <a class="btn btn--orange btn--sm" href={demoLink(EQUIPMENT, { scene: item.id, lang: t.lang })} target="_blank" rel="noreferrer">{s.open} ↗</a>
                   {t.lang === "en" && pageOf(item.id) && (
-                    <a class="uc__more" href={withBase(`/${pageOf(item.id)!.slug}/`)}>{s.more} <span aria-hidden="true">→</span></a>
+                    <a class="link-arrow uc__more" href={withBase(`/${pageOf(item.id)!.slug}/`)}>{s.more} <span aria-hidden="true">→</span></a>
                   )}
                 </span>
               </div>

@@ -1,0 +1,27 @@
+---
+/**
+ * A slim row under the hero: the standards the demos are modelled to, and what a project can
+ * start from. True, specific detail engineers recognise, in place of client logos we can't show.
+ */
+import type { Copy } from "@/studio/i18n/en";
+
+interface Props {
+  t: Copy;
+}
+
+const { t } = Astro.props;
+const s = t.standards;
+---
+
+<section class="standards" aria-label={s.label}>
+  <div class="wrap standards__inner">
+    <p class="standards__group">
+      <span class="standards__label">{s.builtTo}</span>
+      {s.standards.map((item) => <span class="standards__item">{item}</span>)}
+    </p>
+    <p class="standards__group">
+      <span class="standards__label">{s.from}</span>
+      {s.formats.map((item) => <span class="standards__item">{item}</span>)}
+    </p>
+  </div>
+</section>

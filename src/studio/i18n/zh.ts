@@ -9,6 +9,13 @@ export const zh: Copy = {
     ogImageAlt: "Ashmartisan 交互式原理展示器中剖开的蜗轮蜗杆减速器",
   },
   tagline: "Interactive Product Experiences for Industry",
+  standards: {
+    label: "标准与源文件",
+    builtTo: "演示依据的标准",
+    standards: ["ISO 2858", "IEC 60072", "ISO 15552"],
+    from: "可以基于",
+    formats: ["STEP · IGES", "原生 CAD", "BIM", "PDF 图纸", "照片"],
+  },
   nav: {
     products: "产品",
     demos: "在线演示",
@@ -222,6 +229,7 @@ export const zh: Copy = {
     cta: "用你的产品试一试",
   },
   demos: {
+    label: "在线演示",
     title: "现在就能打开的在线演示。",
     open: "打开演示",
     page: "演示解析",

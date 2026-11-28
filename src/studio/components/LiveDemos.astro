@@ -31,6 +31,7 @@ const [featured, ...rest] = cards;
 {featured && (
   <section class="section" id="demos">
     <div class="wrap">
+      <p class="eyebrow">{d.label}</p>
       <h2 class="section__title">{d.title}</h2>
       <div class="demos">
         <DemoCard t={t} demo={featured} feature />

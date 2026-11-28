@@ -39,7 +39,7 @@ const d = t.demos;
         <span class="sr-only">: {demo.name}</span>
       </a>
       {feature && t.lang === "en" && demo.page && (
-        <a class="demo__more" href={withBase(demo.page.href)}>
+        <a class="link-arrow demo__more" href={withBase(demo.page.href)}>
           {demo.page.kind === "case" ? d.caseLink : d.page} <span aria-hidden="true">→</span>
         </a>
       )}

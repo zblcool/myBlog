@@ -8,6 +8,14 @@ export const en = {
     ogImageAlt: "A cut-away worm gear reducer in the Ashmartisan Interactive Equipment Explainer",
   },
   tagline: "Interactive Product Experiences for Industry",
+  // The row under the hero: the standards the demos are modelled to, and what a project starts from.
+  standards: {
+    label: "Standards and source files",
+    builtTo: "Demos modelled to",
+    standards: ["ISO 2858", "IEC 60072", "ISO 15552"],
+    from: "We work from",
+    formats: ["STEP · IGES", "Native CAD", "BIM", "PDF drawings", "Photos"],
+  },
   nav: {
     products: "Products",
     demos: "Live demos",
@@ -222,6 +230,7 @@ export const en = {
     cta: "See it on your own product",
   },
   demos: {
+    label: "Live demos",
     title: "Live demos you can open right now.",
     open: "Open live",
     page: "Demo breakdown",

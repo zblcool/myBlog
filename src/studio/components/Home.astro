@@ -19,6 +19,7 @@ import Modules from "./Modules.astro";
 import Pricing from "./Pricing.astro";
 import Process from "./Process.astro";
 import Scenarios from "./Scenarios.astro";
+import Standards from "./Standards.astro";
 import Tip from "./Tip.astro";
 import type { Copy } from "@/studio/i18n/en";
 
@@ -30,6 +31,8 @@ const { t } = Astro.props;
 ---
 
 <Hero t={t} />
+
+<Standards t={t} />
 
 <Modules t={t} />
 
@@ -45,6 +48,7 @@ const { t } = Astro.props;
 <HazeZone>
   <section class="section section--navy-2" id="evidence">
     <div class="wrap">
+      <p class="eyebrow">{t.evidence.label}</p>
       <h2 class="section__title">
         {t.evidence.title}
         <Tip text={t.evidence.note} />
@@ -68,7 +72,10 @@ const { t } = Astro.props;
 
 <section class="section section--paper" id="faq">
   <div class="wrap split split--faq">
-    <h2 class="section__title">{t.faq.title}</h2>
+    <div class="section__head">
+      <p class="eyebrow">{t.faq.label}</p>
+      <h2 class="section__title">{t.faq.title}</h2>
+    </div>
     <div class="faq">
       {t.faq.items.map((item) => (
         <details>
