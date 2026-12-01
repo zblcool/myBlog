@@ -28,7 +28,9 @@
  * not at all under Save-Data until asked. Reduced motion skips the opening, the sway and the
  * scroll-linked camera. The markers, card and panel are plain HTML.
  */
+import { statSync } from "node:fs";
 import {
+  boothMedia,
   defaultConfig,
   equipmentIds,
   equipmentModels,
@@ -92,6 +94,15 @@ const spotHref = {
   contact: "#contact",
 };
 const spots = Object.fromEntries(spotIds.map((id) => [id, { ...s.spots[id], href: spotHref[id] }]));
+
+// What the first frame waits for, fetched alongside the engine code. The heavy files carry their
+// size on disk: the host compresses them in transit, so the response's length is not what the
+// progress ring counts.
+const heavy = [equipmentModels[defaultConfig.equipment].file, "/studio/stage/studio.env", "/studio/stage/meshopt_decoder.js"];
+const warm = {
+  files: Object.fromEntries(heavy.map((file) => [file, statSync(`public${file}`).size])),
+  images: [screenCopy.shots.solid, screenCopy.shots.section, ...Object.values(boothMedia)],
+};
 ---
 
 <section
@@ -105,6 +116,7 @@ const spots = Object.fromEntries(spotIds.map((id) => [id, { ...s.spots[id], href
   data-screens={JSON.stringify(screenCopy)}
   data-spots={JSON.stringify(spots)}
   data-tablet-app={tabletApp}
+  data-warm={JSON.stringify(warm)}
 >
   <div class="booth-hero__sticky">
     <div class="booth-hero__scene">
@@ -293,7 +305,7 @@ const spots = Object.fromEntries(spotIds.map((id) => [id, { ...s.spots[id], href
 </section>
 
 <script>
-  import { CLOSE_UP, defaultConfig, equipmentModels, exhibitFeatures, type StageConfig } from "@/studio/stage/presets";
+  import { CLOSE_UP, defaultConfig, exhibitFeatures, type StageConfig } from "@/studio/stage/presets";
   import type { CalloutPosition, SpotId, SpotPosition, StageController } from "@/studio/stage/scene";
   import type { ScreenCopy } from "@/studio/stage/screens";
 
@@ -308,13 +320,11 @@ const spots = Object.fromEntries(spotIds.map((id) => [id, { ...s.spots[id], href
   const root = document.querySelector<HTMLElement>("[data-stage]");
   if (root) setUp(root);
 
+  // A cheap check only: creating a context to probe costs a GPU start-up on the main thread at
+  // first paint. A browser that has the API but no working GL fails in createStage instead, and
+  // gets the same fallback.
   function webglAvailable() {
-    try {
-      const probe = document.createElement("canvas");
-      return Boolean(probe.getContext("webgl2") || probe.getContext("webgl"));
-    } catch {
-      return false;
-    }
+    return "WebGL2RenderingContext" in window || "WebGLRenderingContext" in window;
   }
 
   function setUp(root: HTMLElement) {
@@ -350,7 +360,10 @@ const spots = Object.fromEntries(spotIds.map((id) => [id, { ...s.spots[id], href
     const hazeCanvas = root.querySelector<HTMLCanvasElement>("[data-stage-haze]")!;
     import("@/studio/haze")
       .then(({ mountHaze }) => mountHaze(hazeCanvas, root, { still: lite || saveData }))
-      .then((ok) => ok && root.classList.add("has-haze"))
+      .then((ok) => {
+        performance.mark("booth:haze");
+        if (ok) root.classList.add("has-haze");
+      })
       .catch(() => {});
     let stage: StageController | null = null;
     let started = false;
@@ -665,49 +678,42 @@ const spots = Object.fromEntries(spotIds.map((id) => [id, { ...s.spots[id], href
     /** Fetch the scene's heavy files now, reporting the share of their bytes that has arrived. */
     const warmAssets = (onProgress: (fraction: number) => void) => {
       const base = (root.dataset.base || "/").replace(/\/$/, "");
-      const files = [equipmentModels[defaultConfig.equipment].file, "/studio/stage/studio.env", "/studio/stage/meshopt_decoder.js"];
+      // Sizes on disk (the stream counts decoded bytes, whatever the host's compression).
+      const { files: sizes, images } = JSON.parse(root.dataset.warm!) as { files: Record<string, number>; images: string[] };
+      const files = Object.keys(sizes);
+      const all = files.reduce((sum, file) => sum + sizes[file], 0) || 1;
       const loaded = new Map<string, number>();
-      const total = new Map<string, number>();
-      const report = () => {
-        if (total.size < files.length) return;
-        let got = 0;
-        let all = 0;
-        for (const file of files) {
-          got += loaded.get(file) ?? 0;
-          all += total.get(file) ?? 0;
-        }
-        if (all) onProgress(got / all);
-      };
+      const report = () => onProgress([...loaded.values()].reduce((a, b) => a + b, 0) / all);
       for (const file of files) {
         fetch(`${base}${file}`)
           .then(async (res) => {
-            const size = Number(res.headers.get("content-length")) || 0;
-            total.set(file, size || 1);
-            if (!res.body || !size) {
+            if (!res.body) {
               await res.arrayBuffer();
-              loaded.set(file, size || 1);
-              return report();
+              return;
             }
             const reader = res.body.getReader();
             for (;;) {
               const { done, value } = await reader.read();
               if (done) break;
-              loaded.set(file, Math.min((loaded.get(file) ?? 0) + value.length, size));
+              loaded.set(file, Math.min((loaded.get(file) ?? 0) + value.length, sizes[file]));
               report();
             }
           })
-          .catch(() => {
-            total.set(file, 1);
-            loaded.set(file, 1);
+          .catch(() => undefined)
+          .finally(() => {
+            loaded.set(file, sizes[file]);
             report();
           });
       }
+      // The renders on the booth's screens: small, but the first frame waits for them too.
+      for (const src of images) new Image().src = `${base}${src}`;
     };
 
     // --- engine ----------------------------------------------------------------
     const start = async () => {
       if (started) return;
       started = true;
+      performance.mark("booth:start");
       loadButton.hidden = true;
       root.classList.add("is-loading");
       loadProgress.run();
@@ -718,6 +724,7 @@ const spots = Object.fromEntries(spotIds.map((id) => [id, { ...s.spots[id], href
         const scene = import("@/studio/stage/scene");
         scene.then(() => loadProgress.step("code"), () => {});
         const { createStage } = await scene;
+        performance.mark("booth:code");
         // Dev only: ?poster holds the opening frame so it can be captured as the poster.
         const holdForPoster = import.meta.env.DEV && new URLSearchParams(location.search).has("poster");
         // The swap: on the scene's first complete frame (the poster's frame) the canvas appears and
@@ -728,6 +735,7 @@ const spots = Object.fromEntries(spotIds.map((id) => [id, { ...s.spots[id], href
           if (revealed || !stage) return;
           revealed = true;
           loadProgress.done();
+          performance.mark("booth:shown");
           root.classList.add("is-shown");
           if (!holdForPoster) stage.start();
         };
@@ -746,7 +754,10 @@ const spots = Object.fromEntries(spotIds.map((id) => [id, { ...s.spots[id], href
           copy: screenCopy,
           onSpots: placeSpots,
           onTabletScreen: placeTablet,
-          onIntroDone: () => root.classList.add("is-live"),
+          onIntroDone: () => {
+            performance.mark("booth:live");
+            root.classList.add("is-live");
+          },
           onStep: showStep,
           onCallouts: placeCallouts,
           onFirstFrame: () => {

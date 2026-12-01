@@ -11,7 +11,21 @@
 import "@babylonjs/core/Materials/Textures/Loaders/envTextureLoader";
 import "@babylonjs/core/Shaders/rgbdDecode.fragment";
 import "@babylonjs/core/Lights/Shadows/shadowGeneratorSceneComponent";
-import "@babylonjs/loaders/glTF/2.0";
+// The shaders the first frame compiles, bundled with the scene: Babylon would otherwise fetch
+// each one on first use, a round trip after the model has loaded.
+import "@babylonjs/core/Shaders/pbr.vertex";
+import "@babylonjs/core/Shaders/pbr.fragment";
+import "@babylonjs/core/Shaders/shadowMap.vertex";
+import "@babylonjs/core/Shaders/shadowMap.fragment";
+import "@babylonjs/core/Shaders/depthBoxBlur.fragment";
+// The glTF loader with only the extensions the exhibits use (the full set brings audio,
+// interactivity graphs and a dozen material models along).
+import "@babylonjs/loaders/glTF/2.0/glTFLoader";
+import "@babylonjs/loaders/glTF/2.0/pbrMaterialLoadingAdapter";
+import "@babylonjs/loaders/glTF/2.0/Extensions/EXT_meshopt_compression";
+import "@babylonjs/loaders/glTF/2.0/Extensions/EXT_texture_webp";
+import "@babylonjs/loaders/glTF/2.0/Extensions/KHR_mesh_quantization";
+import "@babylonjs/loaders/glTF/2.0/Extensions/KHR_materials_clearcoat";
 import { MeshoptCompression } from "@babylonjs/core/Meshes/Compression/meshoptCompression";
 import { Engine } from "@babylonjs/core/Engines/engine";
 import { Scene } from "@babylonjs/core/scene";
@@ -374,11 +388,25 @@ export async function createStage(canvas: HTMLCanvasElement, initial: StageConfi
   const washLight = new SpotLight("wash", new Vector3(0.3, 6.4, -3.4), Vector3.Zero(), 1.25, 1.5, scene);
   washLight.setDirectionToTarget(new Vector3(0.3, 1.4, 1.9));
   washLight.includedOnlyMeshes.push(...booth.washLit);
+  // Placeholders (no light at all) fill the gaps in each surface's set of lights, so every
+  // surface has the same layout: key, wash, rim, fill, then one spot (the exhibit's, a feature's
+  // or this). A shader is compiled per layout and material: with one layout the booth needs about
+  // half as many, and the first frame comes that much sooner on a cold visit.
+  const padLight = <L extends SpotLight | DirectionalLight>(light: L) => {
+    light.intensity = 0;
+    light.diffuse = Color3.Black();
+    light.specular = Color3.Black();
+    return light;
+  };
+  const padSpot = (name: string) => padLight(new SpotLight(name, new Vector3(0, -40, 0), new Vector3(0, -1, 0), 0.1, 1, scene));
+  padSpot("pad-wash").excludedMeshes.push(...booth.washLit);
 
   const rimLight = new DirectionalLight("rim", new Vector3(-0.5, -0.45, -0.74), scene);
   // The rim light is for edges (exhibit, metal); on flat surfaces it reads as a coloured sheen.
   const rimLit = rimLight.includedOnlyMeshes;
   rimLit.push(...booth.rimLit);
+  const padRim = padLight(new DirectionalLight("pad-rim", new Vector3(0, -1, 0), scene));
+  padRim.excludedMeshes.push(...booth.rimLit);
 
   const fill = new HemisphericLight("fill", new Vector3(0, 1, 0), scene);
 
@@ -399,6 +427,15 @@ export async function createStage(canvas: HTMLCanvasElement, initial: StageConfi
     return light;
   });
   for (const plinth of Object.values(booth.plinths)) productLit.push(...plinth.getChildMeshes());
+  const padSpotLast = padSpot("pad-spot");
+  padSpotLast.excludedMeshes.push(...productLit, ...featureLights.flatMap((light) => light.includedOnlyMeshes));
+  // Room for the five, on every material alike (the limit is part of the shader too).
+  const LIGHTS = 6;
+  const fitLights = (material: Material) => {
+    if (material instanceof PBRMaterial) material.maxSimultaneousLights = LIGHTS;
+  };
+  scene.materials.forEach(fitLights);
+  scene.onNewMaterialAddedObservable.add(fitLights);
 
   const shadows = new ShadowGenerator(lite ? 1024 : 2048, keyLight);
   if (engine.webGLVersion >= 2) shadows.usePercentageCloserFiltering = true;
@@ -822,7 +859,13 @@ export async function createStage(canvas: HTMLCanvasElement, initial: StageConfi
         shadows.addShadowCaster(mesh, false);
         rimLit.push(mesh);
         productLit.push(mesh);
+        padRim.excludedMeshes.push(mesh);
+        padSpotLast.excludedMeshes.push(mesh);
+        // Lights added to a mesh one by one go to the end of its list; rebuild it in the scene's
+        // order, the layout every other surface has.
+        mesh._resyncLightSources();
       }
+      container.materials.forEach(fitLights);
       return { id, node, meshes, height: ext.y * s, radius: (ext.length() * s) / 2, footprint: { x: ext.x * s, z: ext.z * s } };
     });
     mounted.set(id, pending);

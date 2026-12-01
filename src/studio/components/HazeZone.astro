@@ -19,9 +19,21 @@
 <script>
   import { mountHaze } from "@/studio/haze";
 
-  // One renderer per zone; each runs only while its own zone is on screen.
-  document.querySelectorAll<HTMLElement>("[data-haze]").forEach((zone) => {
+  // One renderer per zone; each runs only while its own zone is on screen. It is set up a screen
+  // before the zone arrives, not at load: its shader compile would queue with the hero's.
+  const mount = (zone: HTMLElement) => {
     const canvas = zone.querySelector<HTMLCanvasElement>("[data-haze-canvas]");
     if (canvas) mountHaze(canvas, zone).then((ok) => ok && zone.classList.add("is-live"));
-  });
+  };
+  const near = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        near.unobserve(entry.target);
+        mount(entry.target as HTMLElement);
+      }
+    },
+    { rootMargin: "100% 0px" },
+  );
+  document.querySelectorAll<HTMLElement>("[data-haze]").forEach((zone) => near.observe(zone));
 </script>
