@@ -644,8 +644,18 @@ p {
   pointer-events: none;
   background:
     linear-gradient(90deg, rgba(var(--hall-rgb), 0.88) 0%, rgba(var(--hall-rgb), 0.62) 30%, rgba(var(--hall-rgb), 0) 58%),
-    linear-gradient(180deg, rgba(var(--hall-rgb), 0.6) 0, rgba(var(--hall-rgb), 0) 20%),
-    linear-gradient(0deg, var(--navy) 0, rgba(22, 32, 42, 0) 14%);
+    linear-gradient(180deg, rgba(var(--hall-rgb), 0.6) 0, rgba(var(--hall-rgb), 0) 20%);
+}
+
+/* The scene runs out into the row below it (Standards, on ink): no edge where the hero ends.
+   On the scene itself, so it stays while the copy's shade lifts on phones. */
+.booth-hero__scene::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 18%;
+  background: linear-gradient(0deg, var(--ink) 0, rgba(14, 21, 28, 0.82) 30%, rgba(14, 21, 28, 0));
+  pointer-events: none;
 }
 
 .booth-hero__layout {
@@ -1501,8 +1511,7 @@ p {
 
   .booth-hero__scrim {
     background:
-      linear-gradient(180deg, rgba(var(--hall-rgb), 0.92) 0%, rgba(var(--hall-rgb), 0.7) 42%, rgba(var(--hall-rgb), 0) 64%),
-      linear-gradient(0deg, var(--navy) 0, rgba(22, 32, 42, 0) 12%);
+      linear-gradient(180deg, rgba(var(--hall-rgb), 0.92) 0%, rgba(var(--hall-rgb), 0.7) 42%, rgba(var(--hall-rgb), 0) 64%);
     /* It shades the copy; once the exhibit is framed up top, get out of its way. */
     opacity: clamp(0.2, 1 - var(--p) * 1.5, 1);
   }
@@ -1607,8 +1616,7 @@ p {
 
   .booth-hero__scrim {
     background:
-      linear-gradient(180deg, rgba(var(--hall-rgb), 0.92) 0%, rgba(var(--hall-rgb), 0.7) 34%, rgba(var(--hall-rgb), 0) 52%),
-      linear-gradient(0deg, var(--navy) 0, rgba(22, 32, 42, 0) 12%);
+      linear-gradient(180deg, rgba(var(--hall-rgb), 0.92) 0%, rgba(var(--hall-rgb), 0.7) 34%, rgba(var(--hall-rgb), 0) 52%);
   }
 
   /* In a close-up the object is the point: no shade over it, and a slim card under it. */
@@ -6404,7 +6412,6 @@ a.machine:hover img {
 /* ---------- Standards row under the hero (Standards.astro) ---------- */
 
 .standards {
-  border-top: 1px solid var(--d-line);
   background: var(--ink);
   color: var(--d-text);
 }
